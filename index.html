@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ML Hero Builder</title>
+<style>
+:root{--bg:#07080f;--glass:#ffffff10;--line:#ffffff22;--txt:#f1f3ff;--mut:#98a0c4;--gold:#ffd84d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;background:radial-gradient(1px 1px at 20% 30%,#fff8,transparent),radial-gradient(1px 1px at 70% 60%,#fff6,transparent),radial-gradient(circle at 50% -10%,#24184f,transparent 55%),radial-gradient(circle at 90% 100%,#4a1020,transparent 45%),var(--bg);background-size:230px 230px,310px 310px,auto,auto,auto}
+.wrap{max-width:780px;margin:0 auto;padding:18px 14px 70px}
+h1{font-size:28px;margin:8px 0 0;text-align:center;letter-spacing:5px;text-transform:uppercase;background:linear-gradient(90deg,#ff4d4d,#ffd84d,#b57bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:var(--mut);font-size:13px;margin:4px 0 14px}
+.dots{display:flex;justify-content:center;gap:8px;margin-bottom:10px}
+.dots i{width:44px;height:4px;border-radius:4px;background:#ffffff22}
+.dots i.on{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.crumbs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:28px}
+.crumb{background:var(--glass);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:12px;color:var(--gold);cursor:pointer}
+.level{position:relative;padding-top:26px;animation:in .45s}
+.level::before{content:"";position:absolute;top:0;left:50%;height:26px;border-left:2px dashed #ffffff40}
+.level:first-child::before{display:none}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.lbl{text-align:center;font-size:11px;letter-spacing:3px;color:var(--mut);text-transform:uppercase;margin-bottom:10px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:480px){.row{grid-template-columns:1fr}.node{display:grid;grid-template-columns:44px 1fr;text-align:left!important;align-items:center;column-gap:10px}.node .ic{grid-row:span 2;margin:0!important}}
+.node{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 32%,transparent),#ffffff08);border:1.5px solid var(--line);border-radius:16px;padding:16px 8px 12px;text-align:center;cursor:pointer;color:var(--txt);font:inherit;transition:.25s}
+.node:hover{transform:translateY(-4px);border-color:var(--c)}
+.node .ic{font-size:32px;display:block;margin-bottom:6px;filter:drop-shadow(0 0 8px var(--c))}
+.node b{display:block;font-size:14px}
+.node small{color:var(--mut);font-size:11px}
+.node.sel{border-color:var(--c);box-shadow:0 0 22px -3px var(--c)}
+.node.dim{opacity:.28;transform:scale(.96)}
+.stage{display:flex;flex-direction:column;align-items:center;margin-top:30px}
+.card{position:relative;width:min(300px,84vw);aspect-ratio:3/4;border-radius:20px;padding:4px;background:linear-gradient(135deg,#fff3a8,#e0a31b,#fff3a8,#b97a0c);box-shadow:0 0 60px -6px var(--c);animation:pull 1.2s cubic-bezier(.2,.8,.2,1)}
+.card.r4{background:linear-gradient(135deg,#e5c8ff,#8f4be0,#e5c8ff,#5a21a8)}
+.card svg{width:100%;height:100%;display:block;border-radius:16px}
+.card::after{content:"";position:absolute;inset:4px;border-radius:16px;background:linear-gradient(115deg,transparent 35%,#fff6 50%,transparent 65%);background-size:250% 100%;animation:shine 3.2s infinite;pointer-events:none}
+@keyframes shine{from{background-position:150% 0}to{background-position:-100% 0}}
+@keyframes pull{0%{transform:scale(.2) rotateY(180deg);opacity:0;filter:brightness(5)}55%{transform:scale(1.12) rotateY(0);opacity:1;filter:brightness(2)}100%{transform:scale(1);filter:none}}
+.tag{margin-top:14px;font-size:12px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;text-align:center}
+.panel{width:100%;margin-top:18px;background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:16px}
+.q{margin:0;text-align:center;font-style:italic;color:var(--txt)}
+.desc{margin:8px 0 0;text-align:center;color:var(--mut);font-size:13px}
+h3{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--mut);margin:16px 0 8px}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-size:13px}
+.path span{background:#ffffff14;border-radius:8px;padding:4px 9px}
+.ab{display:flex;flex-wrap:wrap;gap:6px}
+.ab span{background:color-mix(in srgb,var(--c) 25%,#111);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);border-radius:8px;padding:5px 10px;font-size:13px}
+.st{display:grid;grid-template-columns:84px 1fr 22px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.bar{height:9px;background:#ffffff18;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c),#fff);border-radius:9px;animation:grow 1s}
+@keyframes grow{from{width:0}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
+.box{border-radius:12px;padding:12px;font-size:13px;line-height:1.6}
+.good{background:#10281f;border:1px solid #23a06b66}.bad{background:#2c1218;border:1px solid #d9345566}
+.box b{display:block;margin-bottom:4px}
+.btn{display:block;margin:20px auto 0;background:linear-gradient(90deg,#e23636,#b57bff);color:#fff;border:0;border-radius:99px;padding:12px 28px;font:700 14px system-ui;cursor:pointer}
+.tree{display:block;width:100%;max-width:460px;margin:6px auto 0;overflow:visible}
+.tn{cursor:pointer;transition:.3s;transform-box:fill-box;transform-origin:center;animation:in .5s}
+.tn:hover{transform:scale(1.08)}.tn.root{cursor:default}.tn.root:hover{transform:none}
+.bd{fill:color-mix(in srgb,var(--c) 38%,#0c0f1d);stroke:var(--c);stroke-width:2.5}
+.tn.on .bd{stroke-width:4.5;filter:drop-shadow(0 0 12px var(--c))}
+.tn.dim{opacity:.3}
+.tn.pend .bd{animation:pls 1.8s infinite}
+@keyframes pls{50%{stroke-width:5;filter:drop-shadow(0 0 8px var(--c))}}
+.nm{fill:#fff;font-size:12px;font-weight:700;text-anchor:middle}
+.ab{fill:var(--mut);font-size:9px;text-anchor:middle}
+.ln{fill:none;stroke:var(--c);stroke-opacity:.55;stroke-width:2;stroke-dasharray:5 5}
+.ln.on{stroke:var(--gold);stroke-opacity:1;stroke-width:3.5;stroke-dasharray:none;filter:drop-shadow(0 0 5px var(--gold))}
+.ln.dim{stroke-opacity:.15}
+</style>
+<style>
+:root{
+ --bg:#080b16;--glass:rgba(18,25,45,.78);--line:rgba(159,179,230,.16);
+ --txt:#f4f6ff;--mut:#9aa8c8;--gold:#ffd166;--accent:#8b7cff;
+ color-scheme:dark
+}
+body{
+ background:
+ radial-gradient(ellipse at 12% 0%,rgba(75,65,190,.28),transparent 38%),
+ radial-gradient(ellipse at 92% 12%,rgba(0,190,190,.14),transparent 34%),
+ linear-gradient(145deg,#080b16,#0c1223 55%,#090d19);
+ background-attachment:fixed
+}
+.wrap{max-width:900px;padding:28px 18px 76px}
+.hero-head{text-align:center;padding:18px 8px 24px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;padding:7px 13px;border:1px solid #8b7cff55;border-radius:99px;background:#8b7cff13;color:#c5bdff;font-size:10px;font-weight:800;letter-spacing:2px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#55e6b2;box-shadow:0 0 12px #55e6b2}
+h1{font-size:clamp(34px,7vw,54px);line-height:1.04;margin:17px 0 8px;letter-spacing:-1.8px;text-transform:none;background:linear-gradient(100deg,#fff 15%,#b9b2ff 55%,#62e5dc);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 em{font-style:normal;color:#ffd166}
+.sub{max-width:520px;margin:0 auto;color:#aab5d2;font-size:14px;line-height:1.6}
+.head-meta{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:16px}
+.head-meta span{font-size:11px;color:#c5cce0;padding:6px 10px;border-radius:99px;background:#ffffff08;border:1px solid #ffffff12}
+.progress-panel{max-width:660px;margin:0 auto 18px;padding:14px 16px 12px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(120deg,#151d34dd,#11182add);box-shadow:0 12px 35px #0003}
+.progress-copy{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}
+.progress-copy strong{font-size:13px;color:#f0f2ff}
+.progress-copy span{font-size:11px;color:#9ca9c9;white-space:nowrap}
+.dots{gap:7px;margin:0}
+.dots i{height:6px;width:100%;max-width:150px;border-radius:99px;background:#ffffff16;transition:.3s}
+.dots i.on{background:linear-gradient(90deg,#8b7cff,#4ddbd0);box-shadow:0 0 13px #8b7cff55}
+.choice-trail{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;min-height:36px;margin:10px 0 4px}
+.crumbs{justify-content:center;min-height:0}
+.crumb{background:#8b7cff18;border:1px solid #8b7cff55;color:#d6d0ff;padding:7px 12px;font-weight:650;transition:.2s}
+.crumb:hover{background:#8b7cff32}
+.reset-mini{border:1px solid #ffffff20;background:#ffffff08;color:#aeb9d4;border-radius:99px;padding:7px 11px;font:600 11px system-ui;cursor:pointer}
+.reset-mini:hover{border-color:#ffd16688;color:#ffd166}
+.level{padding-top:24px}
+.lbl{font-size:11px;letter-spacing:2px;color:#aeb9d4;font-weight:800;margin-bottom:13px}
+.row{gap:12px}
+.node{position:relative;min-height:136px;padding:18px 12px 15px;border-radius:18px;background:linear-gradient(155deg,color-mix(in srgb,var(--c) 22%,#141b30),#111729 72%);border:1px solid color-mix(in srgb,var(--c) 35%,#ffffff16);box-shadow:0 8px 22px #0002;overflow:hidden}
+.node:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 25%,#ffffff0b 50%,transparent 75%);transform:translateX(-120%);transition:.55s}
+.node:hover:before{transform:translateX(120%)}
+.node:hover{transform:translateY(-5px);box-shadow:0 14px 30px #0005,0 0 0 1px var(--c)}
+.node .ic{font-size:34px;margin-bottom:9px}
+.node b{font-size:14px;letter-spacing:.1px}
+.node small{display:block;margin-top:4px;color:#aab5d2;font-size:11px}
+.node.sel{background:linear-gradient(155deg,color-mix(in srgb,var(--c) 35%,#18213a),#111729);box-shadow:0 0 0 2px var(--c),0 12px 30px color-mix(in srgb,var(--c) 22%,transparent)}
+.node.dim{opacity:.34;filter:saturate(.5)}
+.tree{max-width:500px;margin:12px auto 0}
+.stage{margin-top:24px}
+.card{border-radius:23px;box-shadow:0 18px 60px -12px var(--c),0 0 0 1px #ffffff33;overflow:hidden}
+.card.r4{background:linear-gradient(135deg,#c9d5ff,#7869e8,#c9d5ff,#4337a8)}
+.tag{font-weight:850;font-size:12px;letter-spacing:2px;color:#ffe09a;margin-top:17px}
+.panel{max-width:680px;margin:18px auto 0;padding:22px;border-radius:22px;background:linear-gradient(145deg,#151e35ed,#101729ed);border:1px solid #ffffff1a;box-shadow:0 18px 45px #0003}
+.q{font-size:17px;font-weight:750;color:#f4f3ff;font-style:normal}
+.desc{font-size:13px;line-height:1.6;color:#aab5d2}
+h3{font-size:10px;letter-spacing:2px;color:#9eacd0;margin:21px 0 10px}
+.path{gap:7px}
+.path span{background:#ffffff0b;border:1px solid #ffffff12;padding:7px 10px;border-radius:10px;color:#e6eaff}
+.ab{gap:7px}
+.ab span{background:color-mix(in srgb,var(--c) 16%,#111827);border:1px solid color-mix(in srgb,var(--c) 42%,transparent);border-radius:99px;padding:7px 11px;font-size:12px}
+.st{grid-template-columns:100px 1fr 24px;margin:9px 0;color:#dce3f7}
+.bar{height:8px;background:#ffffff12}
+.bar i{background:linear-gradient(90deg,var(--c),#75e5dc)}
+.two{gap:12px}
+.box{border-radius:14px;padding:14px;line-height:1.8}
+.good{background:#102c2a;border:1px solid #39c9a455;color:#c8f7e9}
+.bad{background:#2b1b2a;border:1px solid #e58cba55;color:#f7d8e9}
+.box b{font-size:12px;letter-spacing:.5px}
+.btn{background:linear-gradient(100deg,#7667f5,#36bfc1);box-shadow:0 8px 22px #6559dc44;padding:13px 27px;transition:.2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.tn .bd{fill:color-mix(in srgb,var(--c) 25%,#121a2d);stroke:var(--c)}
+.tn.on .bd{stroke:#ffe08a;filter:drop-shadow(0 0 10px var(--c))}
+.ln{stroke:var(--c);stroke-opacity:.65}
+.ln.on{stroke:#ffe08a;filter:drop-shadow(0 0 5px #ffd166)}
+@media(max-width:520px){
+ .wrap{padding:20px 13px 54px}
+ .hero-head{padding:12px 4px 20px}
+ .progress-panel{padding:13px}
+ .progress-copy strong{font-size:12px}
+ .node{min-height:78px;padding:12px;border-radius:15px}
+ .node .ic{font-size:28px}
+ .panel{padding:17px}
+ .st{grid-template-columns:88px 1fr 20px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+
+<style>
+:root{--bg:#070b16;--glass:rgba(17,25,45,.88);--line:#ffffff1b;--txt:#f5f7ff;--mut:#9ba9c9;--gold:#ffd166;--accent:#8d7cff;color-scheme:dark}
+body{background-color:#070b16;background-image:linear-gradient(rgba(128,150,205,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(128,150,205,.045) 1px,transparent 1px),radial-gradient(ellipse at 50% -12%,#34307888,transparent 48%),radial-gradient(ellipse at 100% 60%,#087f8880,transparent 34%),linear-gradient(145deg,#070b16,#0d1426 60%,#080c18);background-size:32px 32px,32px 32px,auto,auto,auto;background-attachment:fixed}
+.wrap{max-width:980px;padding:28px 18px 80px}
+.hero-head{padding:15px 8px 24px}
+.eyebrow{background:#8d7cff16;border-color:#9b8cff66;color:#d5ceff;box-shadow:0 0 24px #8d7cff12}
+h1{font-size:clamp(36px,7vw,58px);letter-spacing:-2px;margin:16px 0 10px;background:linear-gradient(100deg,#fff 8%,#c7c0ff 53%,#69eee0);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 em{color:#ffd166}
+.sub{max-width:570px;font-size:14px;line-height:1.7;color:#b2bdd8}
+.head-meta span{background:#101a30;border-color:#ffffff18;color:#c8d3ed}
+.tree-intro{max-width:780px;margin:0 auto 12px;padding:15px 17px;display:flex;align-items:center;gap:13px;border:1px solid #8e85ff35;border-radius:17px;background:linear-gradient(110deg,#211d4b99,#102a3699);box-shadow:0 12px 35px #0003}
+.tree-intro-icon{width:38px;height:38px;display:grid;place-items:center;flex:0 0 38px;border-radius:12px;background:#8d7cff25;color:#d5ceff;font-size:23px}
+.tree-intro strong{display:block;font-size:13px;color:#f3f3ff;margin-bottom:3px}
+.tree-intro span{display:block;color:#aebbd8;font-size:11px;line-height:1.5}
+.tree-legend{margin-left:auto;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:10px;color:#aebbd8}
+.tree-legend i{width:8px;height:8px;border-radius:50%;background:#54dfd0;box-shadow:0 0 9px #54dfd0}
+.tree-legend i.picked{background:#ffd166;box-shadow:0 0 9px #ffd166;margin-left:7px}
+.progress-panel{max-width:780px;margin:0 auto 17px;padding:14px 17px;border-radius:16px;background:#101a2dcc;border:1px solid #ffffff19;box-shadow:0 10px 30px #0003}
+.progress-copy strong{font-size:13px}.progress-copy span{font-variant-numeric:tabular-nums}
+.dots i{height:7px;background:#ffffff16}.dots i.on{background:linear-gradient(90deg,#8d7cff,#4ddbd0);box-shadow:0 0 12px #6f7fff66}
+.choice-trail{max-width:780px;margin:12px auto 4px;min-height:36px}
+.crumb{background:#8d7cff1c;border-color:#9b8cff66;color:#e0dcff;font-weight:700}
+.reset-mini{background:#121b30;border-color:#ffffff22;color:#c2cce2}
+#tree{max-width:820px;margin:0 auto;padding:14px 12px 20px;border:1px solid #ffffff17;border-radius:24px;background:linear-gradient(145deg,#111b30e8,#0b1324e8);box-shadow:0 22px 60px #0004;overflow:hidden;position:relative}
+#tree:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,#8d7cff12,transparent 60%)}
+#tree .lbl{position:relative;font-size:11px;letter-spacing:2.2px;font-weight:850;color:#bfc9e4;margin:4px 0 14px}
+.tree{position:relative;z-index:1;width:100%;max-width:620px;margin:0 auto;overflow:visible}
+.tn{cursor:pointer}
+.tn .bd{fill:color-mix(in srgb,var(--c) 25%,#111a2d);stroke:var(--c);stroke-width:2.5;transition:all .25s}
+.tn:hover .bd{fill:color-mix(in srgb,var(--c) 45%,#111a2d);filter:drop-shadow(0 0 12px var(--c))}
+.tn.on .bd{stroke:#ffe08a;stroke-width:4;filter:drop-shadow(0 0 13px var(--c))}
+.tn.dim{opacity:.26}
+.tn.pend .bd{animation:nodePulse 2.2s ease-in-out infinite}
+@keyframes nodePulse{50%{filter:drop-shadow(0 0 9px var(--c));stroke-width:3.5}}
+.ln{stroke-width:2.5;stroke-dasharray:6 6;animation:branchFlow 18s linear infinite}
+.ln.on{stroke:#ffe08a;stroke-width:4;stroke-dasharray:none;filter:drop-shadow(0 0 6px #ffd166)}
+@keyframes branchFlow{to{stroke-dashoffset:-120}}
+.nm{font-size:12px;font-weight:800;paint-order:stroke;stroke:#0d1426;stroke-width:3px;stroke-linejoin:round}
+.ab{font-size:9px;fill:#b5c2df}
+.stage{margin-top:25px}
+.card{width:min(310px,84vw);border-radius:24px;box-shadow:0 20px 65px -12px var(--c),0 0 0 1px #ffffff44}
+.panel{max-width:780px;padding:23px;border-radius:22px;background:linear-gradient(145deg,#152039f2,#0e1729f2);border:1px solid #ffffff1d;box-shadow:0 18px 50px #0004}
+.q{font-size:18px;font-weight:800;font-style:normal}
+.desc{font-size:13px;line-height:1.65;color:#aebbd8}
+h3{font-size:10px;letter-spacing:2px;color:#aab8d8;margin:22px 0 11px}
+.path span{background:#ffffff0b;border:1px solid #ffffff18;padding:7px 10px;color:#e5eaff}
+.ab span{border-radius:99px;padding:7px 11px;font-weight:650}
+.st{grid-template-columns:105px 1fr 25px;gap:10px;margin:10px 0;color:#e0e7f8}
+.bar{height:8px;background:#ffffff13}.bar i{background:linear-gradient(90deg,var(--c),#6ce8db)}
+.good{background:#102d2a;border-color:#42d7ad55;color:#d0f8eb}.bad{background:#2a1a2b;border-color:#e58cba55;color:#f8ddeb}
+.btn{background:linear-gradient(100deg,#7667f5,#32bdbd);box-shadow:0 9px 25px #6255d744}
+.btn:hover{filter:brightness(1.12);transform:translateY(-2px)}
+@media(max-width:600px){
+ .wrap{padding:18px 11px 55px}
+ .tree-intro{align-items:flex-start;padding:12px;gap:9px}
+ .tree-legend{font-size:9px;gap:4px;flex-wrap:wrap;justify-content:flex-end;white-space:normal;max-width:105px}
+ #tree{padding:12px 4px 16px;border-radius:19px}
+ .tree{max-width:100%}
+ .nm{font-size:11px}.ab{font-size:8px}
+ .panel{padding:17px}
+ .st{grid-template-columns:88px 1fr 20px;font-size:12px}
+}
+@media(max-width:390px){.tree-intro span{font-size:10px}.head-meta{gap:6px}.head-meta span{font-size:10px;padding:5px 8px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+
+
+<style>
+.card{height:auto;min-height:0;aspect-ratio:3/4;padding:5px;overflow:hidden;position:relative}
+.hero-splash{display:block;width:100%;height:100%;min-height:390px;object-fit:cover;object-position:center top;border-radius:18px;background:#10172a}
+.hero-splash-fallback{width:100%;height:100%;min-height:390px;display:grid;place-content:center;gap:12px;text-align:center;background:radial-gradient(circle at 50% 35%,#7667f5,#10172a 68%);border-radius:18px;padding:20px}
+.hero-splash-fallback span{font-size:72px}.hero-splash-fallback b{font-size:26px}.hero-splash-fallback small{color:#c4cbe0}
+</style>
+</head><body><div class="wrap">
+<header class="hero-head">
+  <div class="eyebrow"><span class="live-dot"></span> MOBILE LEGENDS · PERSONALITY BUILDER</div>
+  <h1>Find Your <em>Hero</em></h1>
+  <p class="sub">Every choice opens a new branch. Explore the paths, shape your playstyle, and reveal your hero.</p>
+  <div class="head-meta"><span>✦ 3 quick choices</span><span>✦ 1 hero reveal</span><span>✦ Your playstyle</span></div>
+</header>
+<section class="tree-intro">
+  <div class="tree-intro-icon">✧</div>
+  <div><strong>Your decision tree</strong><span>Choose any glowing node to follow its branch. You can change an earlier choice anytime.</span></div>
+  <div class="tree-legend"><i></i> Available <i class="picked"></i> Selected</div>
+</section>
+<section class="progress-panel">
+  <div class="progress-copy"><strong id="progressTitle">Choose your starting playstyle</strong><span id="progressCount">0 / 3 completed</span></div>
+  <div class="dots" id="dots"></div>
+</section>
+<div class="choice-trail"><div class="crumbs" id="crumbs"></div><button class="reset-mini" id="resetMini" onclick="path=[];render()">↺ Start over</button></div>
+<div id="tree"></div>
+<div id="out"></div>
+</div>
+<script>
+const N=(t,e,a,b,s,w,k,c)=>({t,e,a,b,s,w,k,c});
+const L=(t,e,a,b,s,w,n,al,q,he)=>({t,e,a,b,s,w,x:[n,al,q,he]});
+const TREE=[
+N("Frontline","🛡️","Front-line Presence",[3,0,0,1,1],"Soaks damage","Low burst",[
+ N("Tank","🏰","Crowd Control",[2,0,0,2,1],"Absorbs hits","Low damage",[
+  L("The Initiator","🔨","Implosion Pull",[1,0,0,3,1],"Mass crowd control","Slow to engage","Tigreal","Tank · Initiator","“Hold the line.”","🔨"),
+  L("The Hooker","🪝","Iron Hook Pick-off",[1,1,0,3,0],"Deadly pick-offs","Needs hook accuracy","Franco","Tank · Pick-off","“Come here.”","🪝"),
+  L("The Disruptor","⚽","Bouncing Ball Lockdown",[1,0,2,2,0],"Stops dashing heroes","Weak early game","Khufra","Tank · Anti-Dash","“No escape.”","⚽")]),
+ N("Fighter","⚔️","Sustain & Damage",[1,2,1,0,1],"Strong duelist","Mid mobility",[
+  L("The Lifesteal","🩸","Lifesteal Dueling",[1,3,1,0,0],"Wins long fights","Weak to crowd control","Alucard","Fighter · Lifesteal","“Fear the night.”","🧛"),
+  L("The Dragon","🐉","Spear Dash Combo",[0,2,3,0,0],"Fast engage","Falls off late","Zilong","Fighter · Dash","“Charge!”","🐲"),
+  L("The Kung Fu Master","🥋","Shunpo Dash Combo",[0,1,2,2,0],"Mobile lockdown","Hard to master","Chou","Fighter · Roamer","“Strike like water.”","🥋")]),
+ N("Brawler","🪓","Area Damage",[2,2,0,0,1],"Tough and loud","Easy to kite",[
+  L("The Berserker","🌀","Cyclone Sweep",[1,2,0,1,1],"Area damage","Easy to kite","Balmond","Fighter · Brawler","“Spin to win.”","🪓"),
+  L("The Collector","👊","Contract Stacking",[1,3,0,1,0],"Scales with kills","Needs time to scale","Aldous","Fighter · Scaler","“Pay up.”","👊"),
+  L("The Boxer","🥊","Punch Combos",[1,2,1,1,0],"Burst combos","Combo timing","Paquito","Fighter · Combo","“Round one.”","🥊")])],"#d98e1f"),
+N("Burst","💥","Burst Damage",[0,3,1,1,0],"High burst","Fragile",[
+ N("Assassin","🗡️","Backline Dive",[0,3,2,0,0],"Eliminates carries","Squishy",[
+  L("The Cable Dancer","🪢","Steel Cable Combo",[0,2,3,0,0],"Unmatched mobility","Hardest to master","Fanny","Assassin · Mobility","“Catch me.”","🪢"),
+  L("The Wall Runner","🥷","Wall Dash Burst",[0,3,2,0,0],"Hits quickly","Squishy without walls","Ling","Assassin · Wall Runner","“Too slow.”","🥷"),
+  L("The Shadow Ninja","🌑","Shadow Clones",[0,3,1,1,0],"Mark and execute","Countered by stuns","Hayabusa","Assassin · Ninja","“Shadows follow.”","🌑")]),
+ N("Mage","🔮","Spell Burst",[0,3,0,1,1],"Ranged damage","Low defense",[
+  L("The Lightning Mage","⚡","Chain Lightning",[0,3,0,2,0],"Instant burst","Hurt by dives","Eudora","Mage · Burst","“Feel the shock.”","⚡"),
+  L("The Umbrella Master","☂️","Umbrella Combo",[0,2,2,1,0],"Flexible kit","Complex to play","Kagura","Mage · Mobility","“Dance.”","☂️"),
+  L("The Twin Spirit","🌓","Order & Chaos",[1,2,0,1,1],"Dual power","Slow ramp-up","Lunox","Mage · Hybrid","“Light and dark.”","🌓")]),
+ N("Dash Killer","💫","Combo Damage",[0,2,2,1,0],"Mobile burst","Short range",[
+  L("The Thrusting Knight","🗡️","Thrust Combo",[0,2,3,0,0],"Untouchable in combo","Squishy","Lancelot","Assassin · Duelist","“Untouchable.”","⚔️"),
+  L("The Dagger Master","🔪","Shadowblade Slash",[0,3,2,0,0],"Big burst","Needs mana and aim","Gusion","Mage · Assassin","“Showtime.”","🔪"),
+  L("The Backstab Queen","💀","Execution Dash",[0,3,1,1,0],"Finishes weak targets","Risky engage","Karina","Assassin · Execution","“Mine.”","💀")])],"#8e44e0"),
+N("Ranged","🏹","Safe Positioning",[0,2,1,0,2],"Safe damage","Needs protection",[
+ N("Marksman","🎯","Sustained Damage",[0,3,0,0,2],"Great DPS","Squishy",[
+  L("The Cannon","💥","Malefic Bombardment",[0,3,0,1,1],"Huge range","No escapes","Layla","Marksman · Long Range","“Lock on.”","💥"),
+  L("The Moon Archer","🌙","Moon Arrow Barrage",[0,3,1,0,1],"Strong early-mid","Squishy","Miya","Marksman · Crit","“Moonlight.”","🏹"),
+  L("The Spear","🔱","Piercing Spear",[0,3,0,1,1],"Strong long range","Vulnerable","Moskov","Marksman · Poke","“One shot.”","⚔️")]),
+ N("Support","🩹","Healing & Utility",[1,0,0,2,2],"Boosts allies","Low damage",[
+  L("The Healer","💖","Heals & Shields",[1,0,1,1,2],"Strong team buffs","Low damage","Angela","Support · Healer","“I’ve got you.”","💖"),
+  L("The Moon Elf King","🌿","Sustained Healing",[1,0,0,1,3],"Powerful healing","Weak without allies","Estes","Support · Healer","“Rest now.”","🌿"),
+  L("The Angel","😇","Healing Wings",[1,0,2,1,1],"Healing and speed","Fragile","Rafaela","Support · Healer","“Fly.”","😇")]),
+ N("Gunslinger","🔫","Mixed Burst",[0,3,2,0,0],"Quick burst","Easy to catch",[
+  L("The Gunslinger","🤠","Quick Draw",[0,3,1,0,1],"Great burst","Easy to catch","Clint","Marksman · Gunslinger","“Draw.”","🔫"),
+  L("The Maestro","🎻","Death Sonata",[0,3,1,1,0],"High burst","Skill dependent","Granger","Marksman · Burst","“Encore.”","🎻"),
+  L("The Arsenal","🎯","Weapon Switching",[0,2,2,1,0],"Versatile","Complex","Beatrix","Marksman · Versatile","“Choose your weapon.”","🎯")])],"#1fa8d9")
+];
+const LBL=["Level 1 · Choose your role type","Level 2 · Choose your class","Level 3 · Choose your specialty"];
+const ST=["Durability","Offense","Mobility","Crowd Control","Utility"],CL=["Tank","Damage Dealer","Skirmisher","Controller","Support"];
+let path=[];
+const $=id=>document.getElementById(id);
+function art(h){
+ return `<img class="hero-splash" id="heroSplash" alt="${h.n} Mobile Legends hero splash art" loading="eager" src="" onerror="this.style.display='none';document.getElementById('heroSplashFallback').style.display='grid'"><div id="heroSplashFallback" class="hero-splash-fallback" style="display:none"><span>${h.e}</span><b>${h.n}</b><small>Hero artwork unavailable</small></div>`;
+}
+async function loadSplashArt(heroName){
+ const img=document.getElementById('heroSplash');
+ const fallback=document.getElementById('heroSplashFallback');
+ if(!img)return;
+ const slug=heroName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ const endpoints=[
+  `https://mlbbdex.com/api/v1/heroes/${slug}`,
+  `https://mlbb.rone.dev/api/heroes/${encodeURIComponent(heroName)}`
+ ];
+ function collectImages(root){
+  const found=[];
+  const seen=new Set();
+  function walk(value,key=''){
+   if(!value)return;
+   if(typeof value==='string'){
+    if(/^https?:\/\//i.test(value) && !seen.has(value)){
+     seen.add(value);
+     const k=key.toLowerCase();
+     const ext=/\.(png|jpe?g|webp)(\?|$)/i.test(value);
+     const semantic=/(splash|painting|artwork|gallery|wallpaper|cover|image|portrait|head_big)/i.test(k);
+     if(ext||semantic) found.push({url:value,score:
+      (/(splash|painting|artwork|wallpaper)/i.test(k)?100:0)+
+      (/(gallery|cover)/i.test(k)?60:0)+
+      (/(head_big|portrait)/i.test(k)?25:0)+
+      (ext?10:0)});
+    }
+   }else if(Array.isArray(value)) value.forEach(v=>walk(v,key));
+   else if(typeof value==='object') Object.entries(value).forEach(([k,v])=>walk(v,key+' '+k));
+  }
+  walk(root);
+  return found.sort((a,b)=>b.score-a.score).map(x=>x.url);
+ }
+ for(const endpoint of endpoints){
+  try{
+   const response=await fetch(endpoint,{mode:'cors'});
+   if(!response.ok)continue;
+   const payload=await response.json();
+   const candidates=collectImages(payload);
+   for(const url of candidates){
+    const loaded=await new Promise(resolve=>{
+     const test=new Image();
+     test.onload=()=>resolve(true);
+     test.onerror=()=>resolve(false);
+     test.referrerPolicy='no-referrer';
+     test.src=url;
+    });
+    if(loaded){
+     img.onload=()=>{img.style.display='block';if(fallback)fallback.style.display='none'};
+     img.onerror=()=>{img.style.display='none';if(fallback)fallback.style.display='grid'};
+     img.src=url;
+     return;
+    }
+   }
+  }catch(error){console.warn('Hero artwork source failed:',endpoint,error);}
+ }
+ img.style.display='none';
+ if(fallback){fallback.style.display='grid';fallback.querySelector('small').textContent='Could not load hero artwork. Check internet connection and refresh.';}
+ console.warn('No working splash artwork found for',heroName);
+}
+
+function svgTree(){
+ const xs=[70,210,350],ys=[48,178,320,472],R=35,top=Math.min(path.length,2);
+ let lines='',g='',cur=TREE,px=210,py=ys[0],pr=30;
+ for(let l=0;l<=top;l++){
+  const y=ys[l+1],sel=path[l],base=path.length?TREE[path[0]].c:'#f5c542';
+  cur.forEach((n,i)=>{
+   const x=xs[i],c=l===0?n.c:base,on=sel===i,dim=sel!==undefined&&!on,my=(py+y)/2;
+   lines+=`<path class="ln ${on?'on':''} ${dim?'dim':''}" style="--c:${c}" d="M${px} ${py+pr} C${px} ${my} ${x} ${my} ${x} ${y-R}"/>`;
+   g+=`<g class="tn ${on?'on':''} ${dim?'dim':''} ${sel===undefined?'pend':''}" style="--c:${c}" onclick="pick(${l},${i})"><circle class="bd" cx="${x}" cy="${y}" r="${R}"/><text x="${x}" y="${y+11}" font-size="30" text-anchor="middle">${n.e}</text><text class="nm" x="${x}" y="${y+R+16}">${n.t}</text><text class="ab" x="${x}" y="${y+R+29}">${n.a.slice(0,24)}</text></g>`});
+  if(sel===undefined)break;
+  px=xs[sel];py=y;pr=R;cur=cur[sel].k;if(!cur)break}
+ let fin='',H=ys[top+1]+92;
+ if(path.length===3){const x=TREE[path[0]].k[path[1]].k[path[2]].x,fy=ys[3]+135,c=TREE[path[0]].c;
+  lines+=`<path class="ln on" d="M${px} ${py+R} C${px} ${(py+fy)/2} 210 ${(py+fy)/2} 210 ${fy-40}"/>`;
+  fin=`<g class="tn on fin" style="--c:${c}"><circle class="bd" cx="210" cy="${fy}" r="40"/><text x="210" y="${fy+13}" font-size="36" text-anchor="middle">${x[3]}</text><text class="nm" x="210" y="${fy+58}">${x[0]}</text><text class="ab" x="210" y="${fy+71}">${x[1]}</text></g>`;H=fy+100}
+ return `<div class="lbl">${path.length<3?LBL[path.length]:'Hero formed!'}</div><svg class="tree" viewBox="0 0 420 ${H}">${lines}<g class="tn root"><circle class="bd" cx="210" cy="48" r="30" style="--c:#ffd84d"/><text x="210" y="59" font-size="28" text-anchor="middle">🎮</text></g>${g}${fin}</svg>`}
+function pick(l,i){path=path.slice(0,l);path[l]=i;render();setTimeout(()=>scrollTo({top:document.body.scrollHeight,behavior:'smooth'}),60)}
+function render(){
+ $('tree').innerHTML=svgTree();
+ let c=TREE,ch=[],names=[];
+ path.forEach((p,i)=>{ch.push(c[p]);names.push(`<span class="crumb" onclick="path=path.slice(0,${i});render()">${c[p].e} ${c[p].t} ✕</span>`);c=c[p].k||[]});
+ $('crumbs').innerHTML=names.join('');
+ $('dots').innerHTML=[0,1,2].map(i=>`<i class="${path.length>i?'on':''}"></i>`).join('');
+ if(path.length===3)hero(ch);else $('out').innerHTML='';
+}
+async function hero(ch){
+ const f=ch[2];
+ const chosenPath=path.slice(0,3);
+ $('out').innerHTML=`<div class="stage" style="--c:${ch[0].c}"><div class="card r4"><div class="hero-splash-fallback"><span>✨</span><b>Finding ${f.x[0]} artwork…</b><small>Loading hero splash art</small></div></div><div class="panel"><p class="q">Calculating your playstyle…</p><p class="desc">Your choices are being processed by the C backend.</p></div></div>`;
+ try{
+  const response=await fetch('/api/recommend',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:chosenPath})});
+  if(!response.ok) throw new Error('C backend returned HTTP '+response.status);
+  const result=await response.json();
+  const s=result.stats,top=result.top,r=result.stars,th=result.tier;
+  const h={n:f.x[0],a:f.x[1],q:f.x[2],e:f.x[3],c:ch[0].c,r};
+  $('out').innerHTML=`<div class="stage" style="--c:${h.c}"><div class="card r${r}">${art(h)}</div><div class="tag">${r}★ ${CL[top]} · Tier ${th}</div>
+  <div class="panel"><p class="q">${h.q}</p>
+  <p class="desc">A ${ch[1].t} from the ${ch[0].t}, mastered as ${ch[2].t}.</p>
+  <h3>Build path</h3><div class="path">${ch.map(n=>`<span>${n.e} ${n.t}</span>`).join('→')}</div>
+  <h3>Abilities</h3><div class="ab">${ch.map(n=>`<span>${n.a}</span>`).join('')}</div>
+  <h3>Power stats</h3>${s.map((v,i)=>`<div class="st"><span>${ST[i]}</span><div class="bar"><i style="width:${v*10}%"></i></div><span>${v}</span></div>`).join('')}
+  <h3>Strengths &amp; Weaknesses</h3><div class="two"><div class="box good"><b>💪 Strengths</b>${ch.map(n=>'• '+n.s).join('<br>')}</div><div class="box bad"><b>⚠️ Weaknesses</b>${ch.map(n=>'• '+n.w).join('<br>')}</div></div>
+  <button class="btn" onclick="path=[];render();scrollTo({top:0,behavior:'smooth'})">Pick Another Hero</button>
+  <p class="desc" style="font-size:10px;margin-top:16px">Hero artwork and names belong to their respective rights holders. Artwork data: MLBB Dex / Mobile Legends Wiki.</p></div></div>`;
+  loadSplashArt(h.n);
+ }catch(error){
+  $('out').innerHTML=`<div class="panel"><p class="q">Backend connection problem</p><p class="desc">${error.message}. Make sure the C server is running, then refresh the page.</p><button class="btn" onclick="render()">Try again</button></div>`;
+ }
+}
+
+render();
+</script></body></html>
